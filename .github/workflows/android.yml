@@ -1,3 +1,4 @@
+
 name: Compiler ScanWifi
 
 on:
@@ -11,11 +12,22 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v7
 
-      - name: Décompresser ScanWifi.zip
-        run: unzip -o ScanWifi.zip
+      - name: Nettoyer et décompresser ScanWifi.zip
+        run: |
+          rm -rf ScanWifi
+          python3 - <<'PY'
+          import zipfile
+
+          with zipfile.ZipFile("ScanWifi.zip", "r") as archive:
+              archive.extractall(".")
+          PY
+
+      - name: Corriger les permissions
+        run: chmod -R u+rwX ScanWifi
 
       - uses: actions/setup-java@v5
         with:
