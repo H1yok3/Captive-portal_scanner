@@ -1,0 +1,37 @@
+name: Compiler ScanWifi
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Décompresser ScanWifi.zip
+        run: unzip -o ScanWifi.zip
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+
+      - name: Compiler l'APK
+        working-directory: ScanWifi
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ScanWifi/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+          if-no-files-found: error
